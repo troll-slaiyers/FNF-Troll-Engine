@@ -48,7 +48,7 @@ class DebugDisplay extends TextField {
 				align = #if mobile CENTER #else LEFT #end;
 		});
 
-		FlxG.signals.preDraw.add(onEnterFrame);
+		FlxG.signals.preUpdate.add(onEnterFrame);
 		FlxG.signals.gameResized.add(onGameResized);
 
 		FlxG.signals.preStateCreate.add((nextState) -> {
