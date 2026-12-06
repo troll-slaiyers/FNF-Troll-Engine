@@ -23,7 +23,12 @@ import funkin.objects.playfields.FieldBase;
 
 using StringTools;
 
-final scalePoint = FlxPoint.get(1, 1);
+final scalePoint:FlxPoint = FlxPoint.get(1, 1);
+final renderInfo:RenderInfo = {
+	alpha: 1.0,
+	glow: 0.0,
+	scale: scalePoint,
+};
 
 class NoteField extends FieldBase
 {
@@ -103,8 +108,23 @@ class NoteField extends FieldBase
 	{
 		drawQueue.resize(0);
 		if (field == null) return;
-		if ((!exists || !visible) && !forcePreDraw) return;
 		
+		if (!forcePreDraw) {
+			if (!exists || !visible) 
+				return;
+			
+			var render:Bool = false;
+			for (camera in cameras) {
+				if (camera.alpha > 0 && camera.visible)
+					render = true;
+				break;
+			}
+		
+			if (!render)
+				return;
+		}
+
+		////
 		zoom = modManager.getFieldZoom(baseZoom, curDecBeat, (songPosition - ClientPrefs.noteOffset), modNumber, this);
 		orient = modManager.getValue("orient", modNumber);
 		// can probably do orient a better way eventually buti m fuckinbg lazy rn
@@ -347,16 +367,6 @@ class NoteField extends FieldBase
 		if (hold.animation.curAnim == null || hold.scale == null || hold.frame == null)
 			return null;
 
-		var render:Bool = false;
-		for (camera in cameras) {
-			if (camera.alpha > 0 && camera.visible) {
-				render = true;
-				break;
-			}
-		}
-		if (!render)
-			return null;
-
 		var simpleDraw = !hold.copyX && !hold.copyY;
 		// TODO: make simpleDraw reduce the amount of subdivisions used by the hold
 
@@ -434,11 +444,10 @@ class NoteField extends FieldBase
 			scalePoint.set(1, 1);
 
 			var speed:Float = modManager.getNoteSpeed(hold, modNumber, songSpeed);
-			var info:RenderInfo = {
-				alpha: hold.alpha,
-				glow: 0,
-				scale: scalePoint
-			};
+			var info:RenderInfo = renderInfo;
+			info.alpha = hold.alpha;
+			info.glow = 0;
+			info.scale = scalePoint;
 
 			if (hold.copyAlpha)
 				info = modManager.getExtraInfo(vDiff2 * -speed, diff2, curDecBeat, info, hold, modNumber, hold.column);
@@ -591,23 +600,7 @@ class NoteField extends FieldBase
 	private var quad3 = Vector3.get(); // bottom right
 	function drawNote(sprite:NoteObject, pos:Vector3, ?nextPos:Vector3):Null<RenderObject>
 	{
-		if (!sprite.exists || !sprite.visible)
-			return null;
-
 		if (sprite.frame == null)
-			return null;
-		
-
-		var render = false;
-		for (camera in cameras)
-		{
-			if (camera.alpha > 0 && camera.visible)
-			{
-				render = true;
-				break;
-			}
-		}
-		if (!render)
 			return null;
 
 		var isNote = (sprite.objType == NOTE);
@@ -624,11 +617,10 @@ class NoteField extends FieldBase
 			visPos = -((Conductor.visualPosition - note.visualTime) * speed);
 		}
 
-		var info:RenderInfo = {
-			alpha: sprite.alpha,
-			glow: 0,
-			scale: scalePoint
-		};
+		var info:RenderInfo = renderInfo;
+		info.alpha = sprite.alpha;
+		info.glow = 0;
+		info.scale = scalePoint;
 
 		if(!isNote || note.copyAlpha)
 			info = modManager.getExtraInfo(visPos, diff, curDecBeat, info, sprite, modNumber, sprite.column);
