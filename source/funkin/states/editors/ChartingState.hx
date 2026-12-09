@@ -3808,7 +3808,7 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		var daField:Int = Math.floor(i.column / _song.keyCount);
 		var note:Note = new Note(i.strumTime, i.column % _song.keyCount, null, daField, (i.sustainLength <= 0 ? TAP : HEAD), true, hudSkin);
 		note.chartData = i;
-		note.realColumn = swapFieldSides(i.column);
+		note.realColumn = swapColumnSides(i.column);
 		note.mustPress = i.column < _song.keyCount;
 		note.sustainLength = i.sustainLength;
 		initNoteType(i.noteType);
@@ -3824,11 +3824,9 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 
 		return note;
 	}
-	inline function swapFieldSides(column:Int):Int {
-		if(column >= _song.keyCount) 
-			return column - _song.keyCount;
-		
-		return column + _song.keyCount;
+
+	inline function swapColumnSides(column:Int):Int {
+		return (column >= _song.keyCount) ? column - _song.keyCount : column + _song.keyCount;
 	}
 	inline function getNoteX(column:Int, sectionNumber:Int):Float {
 		return (1 + column) * GRID_SIZE;
@@ -3971,7 +3969,7 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 			default: null;
 		}
 
-		var noteData = _addNote(curSection, strumTime, swapFieldSides(column), noteType);
+		var noteData = _addNote(curSection, strumTime, swapColumnSides(column), noteType);
 		if (heldNotes != null) heldNotes[column] = noteData;
 
 		if (FlxG.keys.pressed.CONTROL) {
