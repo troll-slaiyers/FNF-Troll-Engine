@@ -1435,8 +1435,11 @@ class PlayState extends MusicBeatState
 
 		var shouldBop = beat >= character.nextDanceBeat;
 		if (shouldBop || ignoreBeat){
-			if (shouldBop)
-				character.nextDanceBeat += character.danceEveryNumBeats;
+			if (shouldBop) {
+				// Times the character should've danced by now
+				var n:Float = Math.ffloor((beat - character.nextDanceBeat) / character.danceEveryNumBeats);
+				character.nextDanceBeat += (n + 1) * character.danceEveryNumBeats;
+			}
 
 			if ((character.animation.curAnim == null || !character.animation.curAnim.name.startsWith("sing")) && !character.stunned)
 				character.dance();
