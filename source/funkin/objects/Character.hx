@@ -357,6 +357,23 @@ class Character extends FunkinSprite
 		return scriptCam!=null ? scriptCam : cam;
 	}
 
+	public function checkDance(?beat:Float, ignoreBeat:Bool = false) {
+		if (danceEveryNumBeats == 0) return;
+		beat ??= Conductor.curDecBeat;
+
+		var shouldBop = beat >= nextDanceBeat;
+		if (shouldBop || ignoreBeat){
+			if (shouldBop) {
+				// Times the character should've danced by now
+				var n:Float = Math.ffloor((beat - nextDanceBeat) / danceEveryNumBeats);
+				nextDanceBeat += (n + 1) * danceEveryNumBeats;
+			}
+
+			if ((animation.curAnim == null || !animation.curAnim.name.startsWith("sing")) && !stunned)
+				dance();
+		}
+	}
+
 	override function update(elapsed:Float)
 	{
 		if (callOnScripts("onCharacterUpdate", [elapsed]) == Globals.Function_Stop)

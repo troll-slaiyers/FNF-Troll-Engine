@@ -1272,7 +1272,8 @@ class PlayState extends MusicBeatState
 	}
 
 	function startCharacterPos(char:Character, ?gfCheck:Bool = false, ?startBopBeat:Float) {
-		if (startBopBeat != null) char.nextDanceBeat = startBopBeat;
+		if (startBopBeat != null) 
+			char.nextDanceBeat = startBopBeat;
 
 		if((stage.stageData?.alternate_char_pos ?? false)){
 			char.x -= char.width / 2;
@@ -1430,20 +1431,7 @@ class PlayState extends MusicBeatState
 	}
 
 	function checkCharacterDance(character:Character, ?beat:Float, ignoreBeat:Bool = false){
-		if (character.danceEveryNumBeats == 0) return;
-		beat ??= this.curDecBeat;
-
-		var shouldBop = beat >= character.nextDanceBeat;
-		if (shouldBop || ignoreBeat){
-			if (shouldBop) {
-				// Times the character should've danced by now
-				var n:Float = Math.ffloor((beat - character.nextDanceBeat) / character.danceEveryNumBeats);
-				character.nextDanceBeat += (n + 1) * character.danceEveryNumBeats;
-			}
-
-			if ((character.animation.curAnim == null || !character.animation.curAnim.name.startsWith("sing")) && !character.stunned)
-				character.dance();
-		}
+		character.checkDance(beat, ignoreBeat);
 	}
 
 	function danceCharacters(?curBeat:Float)
