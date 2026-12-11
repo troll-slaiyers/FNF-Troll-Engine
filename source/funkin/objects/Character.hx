@@ -105,9 +105,6 @@ class Character extends FunkinSprite
 	/**How long in seconds the current sing animation has been held for**/
 	public var holdTimer:Float = 0;
 
-	/**How long in seconds to hold the hey/cheer anim**/
-	public var heyTimer:Float = 0;
-
 	/**Automatically resets the character to idle once this hits 0 after being set to any value above 0**/
 	public var animTimer:Float = 0;
 
@@ -389,16 +386,6 @@ class Character extends FunkinSprite
 				}
 			}
 
-			if (heyTimer > 0) {
-				heyTimer -= elapsed;
-
-				if (heyTimer <= 0) {
-					heyTimer = 0;
-					if (specialAnim && (animation.curAnim.name == 'hey' || animation.curAnim.name == 'cheer'))
-						animation.curAnim.finish();
-				}
-			} 
-
 			if (animation.name.startsWith('sing'))
 				holdTimer += elapsed;
 			else
@@ -475,6 +462,7 @@ class Character extends FunkinSprite
 			colorOverlay = FlxColor.WHITE;
 
 		specialAnim = false;
+		animTimer = 0.0;
 		animation.play(AnimName, Force, Reversed, Frame);
 
 		var daOffset = animOffsets.get(AnimName);
@@ -562,7 +550,7 @@ class Character extends FunkinSprite
 		if (note.noteType == 'Hey!' && animOffsets.exists(animToPlay)) {
 			playAnim(animToPlay, true);
 			specialAnim = true;
-			heyTimer = 0.6;
+			animTimer = 0.6;
 			return;
 		}
 
