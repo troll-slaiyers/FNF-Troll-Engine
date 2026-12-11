@@ -116,9 +116,6 @@ class Character extends FunkinSprite
 	**/
 	public var specialAnim:Bool = false;
 
-	/**Disables the ability for characters to manually reset to idle**/
-	public var stunned:Bool = false;
-
 	/**Stops the idle from playing**/
 	public var skipDance:Bool = false;
 
@@ -366,7 +363,7 @@ class Character extends FunkinSprite
 				nextDanceBeat += (n + 1) * danceEveryNumBeats;
 			}
 
-			if ((animation.curAnim == null || !animation.curAnim.name.startsWith("sing")) && !stunned)
+			if ((animation.curAnim == null || !animation.curAnim.name.startsWith("sing")))
 				dance();
 		}
 	}

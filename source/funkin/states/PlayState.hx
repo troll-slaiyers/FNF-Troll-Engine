@@ -2517,7 +2517,6 @@ class PlayState extends MusicBeatState
 
 		isDead = true;
 		deathCounter++;
-		boyfriend.stunned = true;
 
 		pause();
 
