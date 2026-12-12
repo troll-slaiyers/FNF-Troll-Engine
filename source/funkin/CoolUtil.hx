@@ -8,6 +8,7 @@ import haxe.io.Bytes;
 import math.CoolMath;
 
 import flixel.math.FlxPoint;
+import flixel.util.FlxAxes;
 import flixel.util.FlxColor;
 import flixel.tweens.FlxEase;
 import flixel.util.typeLimit.OneOfTwo;
@@ -229,9 +230,16 @@ class CoolUtil {
 		return camera.containsPoint(_point);
 	}
 
-	public static function centerOnObject(obj1:FlxObject, obj2:FlxObject) {
-		obj1.x = obj2.x + (obj2.width - obj1.width) / 2;
-		obj1.y = obj2.y + (obj2.height - obj2.height) / 2;
+	public static function centerOnObject<T:FlxObject>(obj1:T, obj2:FlxObject, axes:FlxAxes = XY):T {
+		switch (axes) {
+			case X:
+				obj1.x = obj2.x + (obj2.width - obj1.width) / 2;
+			case Y:
+				obj1.y = obj2.y + (obj2.height - obj1.height) / 2;
+			case XY:
+				obj1.setPosition(obj2.x + (obj2.width - obj1.width) / 2, obj2.y + (obj2.height - obj1.height) / 2);
+			case NONE:
+		}
 		return obj1;
 	}
 
