@@ -684,6 +684,7 @@ class ClientPrefs {
 				value: ClientPrefs.getRefreshRate(),
 				data:["suffix" => " FPS", "min" => 10, "max" => 360, "step" => 1,]
 			},
+			#if (lime >= "8.3.2")
 			"uncappedFramerate" => {
 				display: "Uncapped Framerate",
 				desc: "",
@@ -691,6 +692,7 @@ class ClientPrefs {
 				value: false,
 				data: []
 			},
+			#end
 			#if VSYNC_ALLOWED
 			"vsyncMode" => {
 				display: "V-Sync Mode",
