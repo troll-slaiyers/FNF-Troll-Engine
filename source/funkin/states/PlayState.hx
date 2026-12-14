@@ -1268,6 +1268,17 @@ class PlayState extends MusicBeatState
 			funkyScripts.push(script);
 		}
 
+		//// Initialize dance variables so that it does idle anim n°0 on beat 0
+		if (char.danceEveryNumBeats > 0) {
+			char.nextDanceBeat = Math.ceil(curDecBeat / char.danceEveryNumBeats) * char.danceEveryNumBeats;
+
+			if (char.idleSequence.length > 0) {
+				var danceNumber = Math.floor(char.nextDanceBeat / char.danceEveryNumBeats);
+				var sequenceLength = char.idleSequence.length;
+				char.danceIndex = ((danceNumber % sequenceLength) + sequenceLength) % sequenceLength;
+			}
+		}
+
 		startCharacterPos(char, gfCheck);
 	}
 

@@ -624,7 +624,7 @@ class Character extends FunkinSprite
 			var animation = prevCharacter.animation.curAnim;
 			playAnim(animation.name, true, animation.reversed, animation.curFrame);
 		}else {
-			dance();
+			checkDance();
 		}
 		
 		used = true;
