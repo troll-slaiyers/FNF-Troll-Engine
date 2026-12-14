@@ -335,12 +335,12 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		MusicBeatState.stopMenuMusic();
 
 		plrHitsound = new FlxSound().loadEmbedded(Paths.sound("monoHitsound"));
-		plrHitsound.pan = -0.75;
+		plrHitsound.pan = 0.75;
 		plrHitsound.exists = true;
 		FlxG.sound.list.add(plrHitsound);
 
 		oppHitsound = new FlxSound().loadEmbedded(Paths.sound("monoHitsound"));
-		oppHitsound.pan = 0.75;
+		oppHitsound.pan = -0.75;
 		oppHitsound.exists = true;
 		FlxG.sound.list.add(oppHitsound);
 
@@ -2905,7 +2905,7 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 
 		if (onIcons && FlxG.mouse.justPressed) {
 			var mhs = _song.notes[curSection].mustHitSection;
-			if (FlxG.mouse.overlaps(mhs ? rightIcon : leftIcon))
+			if (FlxG.mouse.overlaps(mhs ? leftIcon : rightIcon))
 				new ChangeMustHitSectionAction(curSection, FlxG.keys.pressed.CONTROL);
 		}
 
@@ -3525,10 +3525,11 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		var healthIconP1:String ="bf";
 		var healthIconP2:String = "dad";
 
-		var focusIcon = (_song.notes[curSection].mustHitSection ? leftIcon : rightIcon);
+		var focusIcon = (_song.notes[curSection].mustHitSection ? rightIcon : leftIcon);
 
-		leftIcon.changeIcon(healthIconP1);
-		rightIcon.changeIcon(healthIconP2);
+		// left icon is dad, right is bff
+		leftIcon.changeIcon(healthIconP2);
+		rightIcon.changeIcon(healthIconP1);
 		if (_song.notes[curSection].gfSection) focusIcon.changeIcon('gf');
 
 		leftIcon.setGraphicSize(0, 45);
@@ -3807,7 +3808,7 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		var daField:Int = Math.floor(i.column / _song.keyCount);
 		var note:Note = new Note(i.strumTime, i.column % _song.keyCount, null, daField, (i.sustainLength <= 0 ? TAP : HEAD), true, hudSkin);
 		note.chartData = i;
-		note.realColumn = i.column;
+		note.realColumn = swapColumnSides(i.column);
 		note.mustPress = i.column < _song.keyCount;
 		note.sustainLength = i.sustainLength;
 		initNoteType(i.noteType);
@@ -3824,6 +3825,9 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		return note;
 	}
 
+	inline function swapColumnSides(column:Int):Int {
+		return (column >= _song.keyCount) ? column - _song.keyCount : column + _song.keyCount;
+	}
 	inline function getNoteX(column:Int, sectionNumber:Int):Float {
 		return (1 + column) * GRID_SIZE;
 	}
@@ -3965,7 +3969,7 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 			default: null;
 		}
 
-		var noteData = _addNote(curSection, strumTime, column, noteType);
+		var noteData = _addNote(curSection, strumTime, swapColumnSides(column), noteType);
 		if (heldNotes != null) heldNotes[column] = noteData;
 
 		if (FlxG.keys.pressed.CONTROL) {
