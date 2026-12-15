@@ -24,9 +24,11 @@ class FNFGame extends FlxGame
 
 	public static var antialiasing(default, set):Bool;
 	public static var framerate(default, set):Float;
+	#if (lime >= "8.3.2")
 	public static var uncappedFramerate(default, set):Bool;
+	#end
 	#if VSYNC_ALLOWED
-	public static var vSyncMode(default, set):String;
+	public static var vsyncMode(default, set):String;
 	#end
 
 	public function new(gameWidth = 0, gameHeight = 0, ?initialState:InitialState, updateFramerate = 60, drawFramerate = 60, skipSplash = false, ?startFullscreen:Bool)
@@ -131,7 +133,18 @@ class FNFGame extends FlxGame
 	}
 
 	public static function updateFramerateValues() {
-		inline function nocap():Bool return #if VSYNC_ALLOWED (vsyncMode == "On") || #end uncappedFramerate;
+		inline function nocap():Bool {
+			#if VSYNC_ALLOWED 
+			if (vsyncMode == "On") 
+				return true;
+			else
+			#end
+			#if (lime >= "8.3.2")
+			return uncappedFramerate;
+			#else
+			return true;
+			#end
+		}
 		inline function ongod():Int return #if lime_funkin 0 #else 9000 #end;
 
 		var v = nocap() ? ongod() : Math.ceil(framerate);
@@ -157,11 +170,13 @@ class FNFGame extends FlxGame
 		return v;
 	}
 
+	#if (lime >= "8.3.2")
 	@:noCompletion inline static function set_uncappedFramerate(v:Bool) {
 		uncappedFramerate = v;
 		updateFramerateValues();
 		return v;
 	}
+	#end
 
 	#if VSYNC_ALLOWED
 	@:noCompletion inline static function set_vsyncMode(v:String) {

@@ -105,9 +105,6 @@ class Character extends FunkinSprite
 	/**How long in seconds the current sing animation has been held for**/
 	public var holdTimer:Float = 0;
 
-	/**How long in seconds to hold the hey/cheer anim**/
-	public var heyTimer:Float = 0;
-
 	/**Automatically resets the character to idle once this hits 0 after being set to any value above 0**/
 	public var animTimer:Float = 0;
 
@@ -118,9 +115,6 @@ class Character extends FunkinSprite
 	 * Set this to `true` after calling `playAnim`, as this sets it to `false`.
 	**/
 	public var specialAnim:Bool = false;
-
-	/**Disables the ability for characters to manually reset to idle**/
-	public var stunned:Bool = false;
 
 	/**Stops the idle from playing**/
 	public var skipDance:Bool = false;
@@ -357,6 +351,23 @@ class Character extends FunkinSprite
 		return scriptCam!=null ? scriptCam : cam;
 	}
 
+	public function checkDance(?beat:Float, ignoreBeat:Bool = false) {
+		if (danceEveryNumBeats == 0) return;
+		beat ??= Conductor.curDecBeat;
+
+		var shouldBop = beat >= nextDanceBeat;
+		if (shouldBop || ignoreBeat){
+			if (shouldBop) {
+				// Times the character should've danced by now
+				var n:Float = Math.ffloor((beat - nextDanceBeat) / danceEveryNumBeats);
+				nextDanceBeat += (n + 1) * danceEveryNumBeats;
+			}
+
+			if ((animation.curAnim == null || !animation.curAnim.name.startsWith("sing")))
+				dance();
+		}
+	}
+
 	override function update(elapsed:Float)
 	{
 		if (callOnScripts("onCharacterUpdate", [elapsed]) == Globals.Function_Stop)
@@ -371,16 +382,6 @@ class Character extends FunkinSprite
 					dance();
 				}
 			}
-
-			if (heyTimer > 0) {
-				heyTimer -= elapsed;
-
-				if (heyTimer <= 0) {
-					heyTimer = 0;
-					if (specialAnim && (animation.curAnim.name == 'hey' || animation.curAnim.name == 'cheer'))
-						animation.curAnim.finish();
-				}
-			} 
 
 			if (animation.name.startsWith('sing'))
 				holdTimer += elapsed;
@@ -458,6 +459,7 @@ class Character extends FunkinSprite
 			colorOverlay = FlxColor.WHITE;
 
 		specialAnim = false;
+		animTimer = 0.0;
 		animation.play(AnimName, Force, Reversed, Frame);
 
 		var daOffset = animOffsets.get(AnimName);
@@ -545,7 +547,7 @@ class Character extends FunkinSprite
 		if (note.noteType == 'Hey!' && animOffsets.exists(animToPlay)) {
 			playAnim(animToPlay, true);
 			specialAnim = true;
-			heyTimer = 0.6;
+			animTimer = 0.6;
 			return;
 		}
 
@@ -607,7 +609,7 @@ class Character extends FunkinSprite
 			var animation = prevCharacter.animation.curAnim;
 			playAnim(animation.name, true, animation.reversed, animation.curFrame);
 		}else {
-			dance();
+			checkDance();
 		}
 		
 		used = true;

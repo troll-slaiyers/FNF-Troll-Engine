@@ -4,11 +4,11 @@
 		"pkgs": [
 			{
 				"name": "openfl",
-				"version": "9.4.2"
+				"version": "9.5.2"
 			},
 			{
 				"name": "lime",
-				"version": "8.2.3"
+				"version": "8.3.2"
 			},
 			{
 				"name": "flixel",
@@ -52,7 +52,7 @@
 			},
 			{
 				"name": "hxdiscord_rpc",
-				"version": "1.1.1"
+				"version": "1.3.0"
 			},
 			{
 				"name": "moonchart",

@@ -5,8 +5,8 @@ echo Install Haxe libraries?
 pause
 cls
 @echo on
-haxelib --always --quiet install lime 8.1.3
-haxelib --always --quiet install openfl 9.3.4
+haxelib --always --quiet install lime 8.3.2
+haxelib --always --quiet install openfl 9.5.2
 haxelib --always --quiet git flixel https://github.com/troll-slaiyers/flixel dev
 haxelib --always --quiet install flixel-ui 2.6.1
 haxelib --always --quiet install flixel-addons 3.2.3

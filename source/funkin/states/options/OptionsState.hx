@@ -5,7 +5,7 @@ class OptionsState extends MusicBeatState
 {
 	override function create()
 	{
-		add(new funkin.objects.CoolMenuBG('menuDesat', 0xff7F94FF));
+		add(new funkin.objects.CoolMenuBG('menuDesat', 0xff7FBFFF));
 		persistentUpdate = true;
 
 		var daSubstate = new OptionsSubstate();

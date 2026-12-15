@@ -140,6 +140,30 @@ class ComboPositionSubstate extends MusicBeatSubstate
 		add(timing);
 
 		////
+		var hintStr = "";
+		hintStr += '[←↓↑→] Move Judgement';
+		//InputFormatter.getKeyName(controls.getFirstBind('reset'));
+		hintStr += '\n';
+		hintStr += '[WASD] Move Combo';
+		hintStr += '\n';
+		hintStr += '[IJKL] Move Timing';
+
+		var hintText = new FlxText(16, 16, 0, hintStr);
+		hintText.setFormat(Paths.font("vcr.ttf"), 16, 0xFFFFFFFF, LEFT);
+		hintText.setBorderStyle(OUTLINE, 0xFF000000, 1);
+		hintText.scrollFactor.set();
+		hintText.drawFrame();
+		hintText.y = FlxG.height - hintText.height - hintText.y;
+
+		var hintBG = CoolUtil.blankSprite(hintText.width + 8, hintText.height, 0xFF666666);
+		hintBG.setPosition(hintText.x, hintText.y);
+		hintBG.setGraphicSize(hintBG.width + 8, hintBG.height + 8);
+		hintBG.blend = MULTIPLY;
+
+		add(hintBG);
+		add(hintText);
+
+		////
 		var textGroup = new FlxSpriteGroup();
 		textGroup.cameras = cameras;
 

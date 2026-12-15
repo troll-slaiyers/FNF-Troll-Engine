@@ -203,12 +203,12 @@ class DefaultSongEvent extends SongEvent {
 				if (value != 0 && game.gf != null) {
 					game.gf.playAnim('cheer', true);
 					game.gf.specialAnim = true;
-					game.gf.heyTimer = time;
+					game.gf.animTimer = time;
 				}
 				if (value != 1 && game.boyfriend != null) {
 					game.boyfriend.playAnim('hey', true);
 					game.boyfriend.specialAnim = true;
-					game.boyfriend.heyTimer = time;
+					game.boyfriend.animTimer = time;
 				}
 
 			case 'Set GF Speed':
