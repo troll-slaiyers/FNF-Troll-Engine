@@ -34,7 +34,7 @@ typedef AnimsArray = {
 	var offsets:Array<Int>;
 }
 
-class DialogueBox extends FlxSprite {
+class DialogueBoxSprite extends FlxSprite {
 	var jsonFile:BoxData;
 
 	public var font:String = 'pixel.ttf';
@@ -88,12 +88,12 @@ class DialogueBox extends FlxSprite {
 
 		updateHitbox();
 
-		startScript();
+		loadScript();
 	}
 
-	public function startScript() {
+	public function loadScript() {
 		if (script != null) {
-			trace("Script already started!");
+			trace("Script already loaded!");
 			return;
 		}
 
@@ -106,6 +106,16 @@ class DialogueBox extends FlxSprite {
 		script = FunkinHScript.fromFile(file);
 		// variables
 		script.set("this", this);
+	}
+
+	/**
+	 * Play dialogue box animation
+	 * @param _anim
+	 */
+	public function playAnimation(_anim:String) {
+		if (_anim == null)
+			return;
+		this.animation.play(_anim);
 	}
 
 	override function destroy() {

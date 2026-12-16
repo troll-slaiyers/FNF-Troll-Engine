@@ -1,0 +1,35 @@
+var spin;
+var scale;
+function onStartLine()
+{
+	switch(this.curLine)
+	{
+		case 0:
+			trace('line 0');
+		case 1:
+			spin = true;
+		case 2:
+			spin = false;
+			this.box.angle = 0;
+			scale = true;
+	}
+}
+function onFinishLine()
+{
+	switch(this.curLine)
+	{
+		case 1:
+			this.curCharacter.velocity.x = -300;
+	}
+}
+function onUpdate(e)
+{
+	if(spin)
+	this.box.angle += 2;
+	if(scale)
+	{
+		this.curCharacter.scale.x += 0.05;
+
+	}
+
+}
