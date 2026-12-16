@@ -1,6 +1,6 @@
 var bg:FlxSprite;
 var alphaIn:FlxTimer;
-function onCreate() {    	
+function onCreate() {
 	bg = CoolUtil.blankSprite(FlxG.width, FlxG.height, 0xFFB3DFd8);
 	bg.camera = game.camOther;
 	bg.alpha = 0;
@@ -15,12 +15,12 @@ function onCreate() {
 	}, 5);
 }
 
-function onDialogueEnded() {
+function onDialogueFinish() {
 	if(alphaIn != null)
 		alphaIn.cancel();
 
 	game.canPause = false;
-	
+
 	new FlxTimer().start(0.1, function(tmr:FlxTimer)
 	{
 		game.gf.skipDance = false;
@@ -28,6 +28,6 @@ function onDialogueEnded() {
 	}, 5);
 }
 
-function onNewLine() {
+function onStartLine() {
 	this.animation.play('pressed');
 }

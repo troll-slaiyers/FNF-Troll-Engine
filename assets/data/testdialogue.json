@@ -10,13 +10,13 @@
             "text_speed": 0.06,
             "character": "senpai-angry",
             "character_anim": "talk",
-            "text": "I know what you did"
+            "text": "I know what you did, so im leaving when this dialogue finishes."
         },
         {
             "text_speed": 0.2,
             "character": "bf-pixel",
             "character_anim": "normal",
-            "text": "e"
+            "text": "coolswag"
         }
     ],
     "box_style": "pixel"

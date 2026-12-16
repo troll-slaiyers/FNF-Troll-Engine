@@ -88,12 +88,12 @@ class DialogueBoxSprite extends FlxSprite {
 
 		updateHitbox();
 
-		startScript();
+		loadScript();
 	}
 
-	public function startScript() {
+	public function loadScript() {
 		if (script != null) {
-			trace("Script already started!");
+			trace("Script already loaded!");
 			return;
 		}
 
@@ -106,6 +106,16 @@ class DialogueBoxSprite extends FlxSprite {
 		script = FunkinHScript.fromFile(file);
 		// variables
 		script.set("this", this);
+	}
+
+	/**
+	 * Play dialogue box animation
+	 * @param _anim
+	 */
+	public function playAnimation(_anim:String) {
+		if (_anim == null)
+			return;
+		this.animation.play(_anim);
 	}
 
 	override function destroy() {

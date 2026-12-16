@@ -6,6 +6,7 @@ import flixel.addons.text.FlxTypeText;
 import flixel.util.FlxColor;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.util.FlxTimer;
+import funkin.scripts.*;
 #if USING_TEXTBOX
 import textbox.Settings;
 import textbox.Textbox;
@@ -25,10 +26,13 @@ typedef DialogueLine = {
 	var line_sound:Array<String>;
 	var box_animation:String;
 }
-//todo::: add support for scripting events within the dialogue system, smntg like how vs cord does it would be good!!!!! imppP!!!!
+
+// todo::: add support for scripting events within the dialogue system, smntg like how vs cord does it would be good!!!!! imppP!!!!
+// also i think just Dialogue would be a better name for this
 class DialogueBox extends FlxTypedGroup<FlxBasic> {
 	/** Duration until the first dialogue box appears. **/
 	public var introDelay:Float = 2;
+
 	/** Duration until the dialogue box gets destroyed **/
 	public var outroDelay:Float = 1;
 
@@ -48,19 +52,38 @@ class DialogueBox extends FlxTypedGroup<FlxBasic> {
 
 	var dialogueText:Dynamic;
 
-	//mayb rename this?
+	// mayb rename this?
 	var box:DialogueBoxSprite;
-	//maybe this should be an array? or better yet ur able to specify multiple characters with a comma, i think thats better actually
-	var curCharacter:DialogueCharacter;
+
+	// maybe this should be an array? or better yet ur able to specify multiple characters with a comma, i think thats better actually
+	public var curCharacter:DialogueCharacter;
 
 	var finishedLine:Bool = false;
-	
-	public function new(dialoguePath:String) {
+
+	public var script:FunkinHScript;
+
+	public function new(dialoguePath:String, script:String = null) {
 		super();
 		try {
 			dialogueFile = Paths.json(dialoguePath);
 			loadCutscene();
+			loadScript(script);
 		}
+	}
+
+	public function loadScript(scriptPath:String) {
+		if (scriptPath == null)
+			return;
+
+		var file = Paths.getHScriptPath(scriptPath);
+		if (file == null) {
+			trace('Couldnt find script!');
+			script = null;
+			return;
+		}
+		script = FunkinHScript.fromFile(file);
+		// variables
+		script.set("this", this);
 	}
 
 	public function loadCutscene() {
@@ -100,46 +123,44 @@ class DialogueBox extends FlxTypedGroup<FlxBasic> {
 			createNewLine();
 		});
 
-		//spr attachements since the week 6 hand doesnt work rn
+		// spr attachements since the week 6 hand doesnt work rn, todo
 		box?.script?.call("onCreatePost");
+		script?.call("onCreatePost");
 
 		this.cameras = [FlxG.cameras.list[FlxG.cameras.list.length - 1]];
 	}
 
 	public function finishLine() {
 		finishedLine = true;
-		box.script?.call("onFinishCurLine");
+		box.script?.call("onFinishLine");
+		script?.call("onFinishLine");
 	}
 
 	// todo: mayb redo??? idk
 	function loadCharacters() {
-		var characterMap:Map<String, Bool> = new Map<String, Bool>();
-		// Does a loop through the entire dialogue file and checks for characters
-		for (i in 0...dialogueFile.dialogue.length) {
-			if (dialogueFile.dialogue[i] != null && dialogueFile.dialogue[i].character != null) {
-				var newCharacter:String = dialogueFile.dialogue[i].character;
-				if (!characterMap.exists(newCharacter) || !characterMap.get(newCharacter))
-					characterMap.set(newCharacter, true); // adds to the map only if the character doesnt already exist
+		var charactersList:Array<String> = [];
+
+		for (dialogueLine in dialogueFile.dialogue) {
+			if (dialogueLine != null && dialogueLine.character != null) {
+				var newCharacter:String = dialogueLine.character;
+				if (!charactersList.contains(newCharacter))
+					charactersList.push(newCharacter);
 			}
 		}
 
-		for (curCharacter in characterMap.keys()) {
+		for (curCharacter in charactersList) {
 			var char:DialogueCharacter = new DialogueCharacter(curCharacter);
 			char.updateHitbox();
 			char.scrollFactor.set();
-			char.alpha = 0;
+			char.visible = false;
 			add(char);
 			characters.push(char);
 		}
 	}
 
 	override function update(elapsed:Float) {
-		// controls.accept wasnt working so i jst gave up ngl
-		// i got u homie
-		// thnk u
-		// lol
-
 		// todo: maybe have a proper log book for dialogue.
+		script?.call("onUpdate", [elapsed]);
 		super.update(elapsed);
 	}
 
@@ -176,37 +197,40 @@ class DialogueBox extends FlxTypedGroup<FlxBasic> {
 	 * Creates a new line of dialogue.
 	 */
 	public function createNewLine() {
-		box?.script?.call("onNewLine");
+		box?.script?.call("onStartLine");
+		script?.call("onStartLine");
+
 		FlxG.sound.play(Paths.sound(box.dialoguePressedSound), 0.7);
 
 		if (curLine >= dialogueFile.dialogue.length) {
 			endDialogue(false);
 			return;
 		}
+
 		finishedLine = false;
 		var curDialogueLine:DialogueLine = dialogueFile.dialogue[curLine];
 
-		playBoxAnimation(curDialogueLine.box_animation);
+		box?.playAnimation(curDialogueLine.box_animation);
 
-		var curCharcter:Int = 0;
+		var curChar:Int = 0;
 		for (i in 0...characters.length) {
 			if (characters[i].curChar == curDialogueLine.character) {
-				curCharcter = i;
+				curChar = i;
 				break;
 			}
 		}
-		
+
 		// todo:redo this
 		if (!keepAllCharactersOnScreen)
 			for (character in characters) {
-				character.alpha = 0; // dont draw char if it isnt usede. //unused* im 100% sped
-				if (character == characters[curCharcter]) {
-					characters[curCharcter].alpha = 1;
+				character.visible = false;
+				if (character == characters[curChar]) {
+					characters[curChar].visible = true;
 				}
 			}
-		curCharacter = characters[curCharcter];
+		curCharacter = characters[curChar];
 		curCharacter.animation.play(curDialogueLine.character_anim);
-		// getTextSound();
+		getTextSound();
 		// dialogueText.size = getTextSize(curDialogueLine.text_size);
 		#if USING_TEXTBOX
 		dialogueText.setText(curDialogueLine.text);
@@ -217,7 +241,8 @@ class DialogueBox extends FlxTypedGroup<FlxBasic> {
 		dialogueText.resetText(curDialogueLine.text);
 		dialogueText.start(curDialogueLine.text_speed);
 		#end
-		box?.script?.call("onNewLinePost");
+		box?.script?.call("onStartLinePost");
+		script?.call("onStartLinePost");
 	}
 
 	/**
@@ -225,12 +250,22 @@ class DialogueBox extends FlxTypedGroup<FlxBasic> {
 	 * @param wasSkipped
 	 */
 	public function endDialogue(wasSkipped:Bool) {
-		box?.script?.call("onDialogueEnded");
+		box?.script?.call("onDialogueFinish");
+		script?.call("onDialogueFinish");
 
-		 new FlxTimer().start(outroDelay, function(tmr:FlxTimer) {
-			 kill();
-			//destroy();
+		new FlxTimer().start(outroDelay, function(tmr:FlxTimer) {
+			kill();
+			destroy();
 		});
+	}
+
+	override function destroy() {
+		if (script != null) {
+			script.call("onDestroy");
+			script.stop();
+			script = null;
+		}
+		super.destroy();
 	}
 
 	/**
@@ -240,7 +275,7 @@ class DialogueBox extends FlxTypedGroup<FlxBasic> {
 	 */
 	inline function getTextSize(_lineTextSize:Int):Int
 		return _lineTextSize > 0 ? _lineTextSize : box.textSize;
-	
+
 	public function restart() {
 		curLine = 0;
 		createNewLine();
@@ -259,25 +294,14 @@ class DialogueBox extends FlxTypedGroup<FlxBasic> {
 			dialogueTalkSound = curCharacter.talkSound;
 		else if (box.dialogueTalkSound != null)
 			dialogueTalkSound = box.dialogueTalkSound;
-		/*
-			if (dialogueTalkSound != null)
-				dialogueText?.sounds = [
-					for (dialogueSound in dialogueTalkSound)
-						FlxG.sound.load(Paths.sound(dialogueSound), 0.6)
-				];
-		 */
-	}
-	public inline function getTextSpeed():Int#
-	// return dialogueFile.dialogue[curLine].text_speed;
-		return 12;
 
-	/**
-	 * Play dialogue box animation
-	 * @param _anim
-	 */
-	function playBoxAnimation(_anim:String) {
-		if (_anim == null)
-			return;
-		box?.animation.play(_anim);
+		if (dialogueTalkSound != null)
+			dialogueText.sounds = [
+				for (dialogueSound in dialogueTalkSound)
+					FlxG.sound.load(Paths.sound(dialogueSound), 0.6)
+			];
 	}
+
+	public inline function getTextSpeed():Int // return dialogueFile.dialogue[curLine].text_speed;
+		return 12;
 }

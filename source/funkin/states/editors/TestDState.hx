@@ -7,16 +7,18 @@ import funkin.states.TitleState;
 class TestDState extends MusicBeatState {
 	public var box:DialogueBox;
 	public var dialogue:String;
+	public var script:String;
 
 	var ended:Bool = false;
 
 	public function new() {
 		super();
 		this.dialogue = 'data/testdialogue.json';
+		this.script = 'scripts/dialoguetest';
 	}
 
 	override function create() {
-		box = new DialogueBox(dialogue);
+		box = new DialogueBox(dialogue, script);
 		add(box);
 	}
 
