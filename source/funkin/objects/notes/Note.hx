@@ -278,10 +278,6 @@ class Note extends NoteObject {
 
 	// editor stuff
 	public var inEditor:Bool = false;
-	public var chartData:Dynamic = null;
-	public var realColumn:Int;
-	public var editorHitBeat:Float = 0;
-	public var mustPress:Bool = true; // perhaps make this a getter for field.isPlayer
 
 	// mod manager
 	public var garbage:Bool = false; // if this is true, the note will be removed in the next update cycle
@@ -324,11 +320,6 @@ class Note extends NoteObject {
 	@:noCompletion public var multAlpha(get, set):Float;
 	@:noCompletion inline function get_multAlpha()return alphaMod;
 	@:noCompletion inline function set_multAlpha(v:Float)return alphaMod = v;
-	
-	//// backwards compat
-	@:noCompletion public var realNoteData(get, set):Int; 
-	@:noCompletion inline function get_realNoteData() return realColumn;
-	@:noCompletion inline function set_realNoteData(v:Int) return realColumn = v;
 	#end
 
 	@:noCompletion function get_canBeHit()
@@ -490,7 +481,7 @@ class Note extends NoteObject {
 		super(NOTE);
 
 		this.strumTime = this.visualTime = strumTime;
-		this.column = this.realColumn = column;
+		this.column = column;
 		this.prevNote = prevNote;
 		this.fieldIndex = fieldIndex;
 		this.holdType = susPart;
@@ -498,17 +489,11 @@ class Note extends NoteObject {
 		this.isSustainEnd = susPart == END;
 		this.inEditor = inEditor;
 
-		this.beat = Conductor.getBeat(strumTime);
 		this.hitsoundDisabled = isSustainNote;
+		this.baseAlpha = this.isSustainNote ? 0.6 : 1;
 
 		this.canQuant = ClientPrefs.noteSkin == 'Quants';
-
-		if (this.isSustainNote && prevNote != null)
-			this.quant = prevNote.quant;
-		else
-			this.quant = getQuant(Conductor.getBeatSinceChange(this.strumTime));
-
-		this.baseAlpha = this.isSustainNote ? 0.6 : 1;
+		updateQuant();
 
 		if (prevNote != null)
 			prevNote.nextNote = this;
@@ -518,6 +503,14 @@ class Note extends NoteObject {
 
 		if (column >= 0)
 			this.noteMod = noteMod;
+	}
+
+	public function updateQuant() {
+		this.beat = Conductor.getBeat(this.strumTime);
+		if (this.isSustainNote && prevNote != null)
+			this.quant = prevNote.quant;
+		else
+			this.quant = getQuant(Conductor.getBeatSinceChange(this.strumTime));
 	}
 
 	public var tex:String;
