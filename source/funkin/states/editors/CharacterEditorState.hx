@@ -145,6 +145,7 @@ class CharacterEditorState extends funkin.states.base.CustomFlxUIState {
 	var animTexts:FlxTypedGroup<FlxText>;
 	// var animList:Array<String> = [];
 	var curAnim:Int = 0;
+	var frameAdvanceText:FlxText;
 	var charName:String = 'pico';
 	var camFollow:FlxObject;
 
@@ -316,6 +317,12 @@ class CharacterEditorState extends funkin.states.base.CustomFlxUIState {
 
 		reloadCharacterOptions();
 		UI_characterbox.selected_tab_id = 'Character';
+
+		frameAdvanceText = new FlxText(UI_box.x - 10, UI_box.y, 0, "", 12);
+		frameAdvanceText.setFormat(null, 12, FlxColor.WHITE, RIGHT);
+		frameAdvanceText.setBorderStyle(FlxTextBorderStyle.OUTLINE_FAST, FlxColor.BLACK, 1);
+		frameAdvanceText.scrollFactor.set();
+		add(frameAdvanceText);
 
 		FlxG.mouse.visible = true;
 
@@ -1338,6 +1345,15 @@ class CharacterEditorState extends funkin.states.base.CustomFlxUIState {
 						curAnim += 1;
 						replayAnim = true;
 					}
+
+					if (FlxG.keys.justPressed.A) {
+						char.animation.pause();
+						char.animation.curAnim.curFrame = CoolUtil.updateIndex(char.animation.curAnim.curFrame, -1, char.animation.curAnim.numFrames);
+					}
+					if (FlxG.keys.justPressed.D) {
+						char.animation.pause();
+						char.animation.curAnim.curFrame = CoolUtil.updateIndex(char.animation.curAnim.curFrame, 1, char.animation.curAnim.numFrames);
+					}
 				}
 				
 				if (curAnim < 0)
@@ -1368,6 +1384,15 @@ class CharacterEditorState extends funkin.states.base.CustomFlxUIState {
 				if (FlxG.keys.justPressed.T)
 					changeCurOffset(0, 0, true);
 			}
+		}
+
+		// choosing to have the first frame as 0 instead of 1 because frame indices work like that and this is a dev menu
+		var curAnim = char?.animation?.curAnim;
+		if (frameAdvanceText.exists = curAnim != null) {
+			var curFrame:String = StringTools.lpad('${curAnim.curFrame}', '0', '${curAnim.numFrames}'.length);
+			frameAdvanceText.text = '(${curFrame} /  ${curAnim.numFrames - 1})';
+			frameAdvanceText.drawFrame(true);
+			frameAdvanceText.x = UI_box.x - 10 - frameAdvanceText.width;
 		}
 
 		super.update(elapsed);
