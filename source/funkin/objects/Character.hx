@@ -50,7 +50,7 @@ class Character extends FunkinSprite
 	public var debugMode:Bool = false;
 
 	/**How each animation offsets the character**/
-	public var animOffsets = new Map<String, Array<Dynamic>>();
+	public var animOffsets = new Map<String, Array<Float>>();
 
 	/**How each animation offsets the camera**/
 	public var camOffsets:Map<String, Array<Float>> = [];
@@ -248,7 +248,10 @@ class Character extends FunkinSprite
 
 				if (!debugMode)
 				{
-					camOffsets[animData.anim] = (camOffset != null) ? [camOffset[0], camOffset[1]] : CharacterData.getDefaultAnimCamOffset(animAnim);
+					if (camOffset != null)
+						camOffsets[animData.anim] = [camOffset[0], camOffset[1]];
+					else
+						camOffsets[animData.anim] = CharacterData.getDefaultAnimCamOffset(animAnim);
 				}
 
 				////
@@ -268,8 +271,7 @@ class Character extends FunkinSprite
 						animation.addByPrefix(animAnim, animName, animFps, animLoop);
 				}
 				////
-				if (animData.offsets != null && animData.offsets.length > 1)
-					addOffset(animData.anim, animData.offsets[0], animData.offsets[1]);
+				addOffset(animData.anim, animData.offsets[0], animData.offsets[1]);
 			}
 		}
 		else
