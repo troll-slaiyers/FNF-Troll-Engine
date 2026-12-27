@@ -3004,7 +3004,9 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 			if (additional)
 				new SelectNoteAction(obj.chartData);
 			else {
-				new SelectNotesAction([obj.chartData]);
+				// too lazy
+				if (!(selectedNotes.length == 1 && obj.chartData == selectedNotes.array[0]))
+					new SelectNotesAction([obj.chartData]);
 				startSelectionBox = true;
 			}
 		}
