@@ -1388,10 +1388,10 @@ class CharacterEditorState extends funkin.states.base.CustomFlxUIState {
 
 		// choosing to have the first frame as 0 instead of 1 because frame indices work like that and this is a dev menu
 		var curAnim = char?.animation?.curAnim;
-		if (frameAdvanceText.exists = curAnim != null) {
+		if (frameAdvanceText.exists = curAnim != null && !testMode) {
 			var curFrame:String = StringTools.lpad('${curAnim.curFrame}', '0', '${curAnim.numFrames}'.length);
 			frameAdvanceText.text = '(${curFrame} /  ${curAnim.numFrames - 1})';
-			frameAdvanceText.drawFrame(true);
+			frameAdvanceText.updateHitbox();
 			frameAdvanceText.x = UI_box.x - 10 - frameAdvanceText.width;
 		}
 
