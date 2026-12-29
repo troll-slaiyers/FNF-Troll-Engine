@@ -3850,12 +3850,28 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 
 		if (noteObjCache.exists(data)) {
 			note = noteObjCache.get(data);
+
+			var changedColumn = false;
+			var changedStrumTime = false;
+
+			if (note.realColumn != data.column) {
+				note.realColumn = data.column;
+				note.column = data.column % _song.keyCount;
+				note.fieldIndex = Math.floor(data.column / _song.keyCount);
+				changedColumn = true;
+			}
 			
 			if (note.strumTime != data.strumTime) {
 				note.strumTime = data.strumTime;
+				changedStrumTime = true;
 				note.updateQuant();
-				if (note.isQuant)
-					note.updateColours;
+			}
+
+			if (changedColumn) {
+				note.reloadNote();
+			} 
+			else if (changedStrumTime && note.isQuant) {
+				note.updateColours();
 			}
 			
 		}else {	
