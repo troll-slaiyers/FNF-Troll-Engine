@@ -2304,10 +2304,16 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 
 				case 'eventNote_strumTime':
 					if (curSelectedEvent != null) {
-						// TODO: make an action for this
-						curSelectedEvent.strumTime = nums.value;
-						doUpdateGridObjects = true;
-						updateEventSteps();
+						function setStrumTime(v:Float) {
+							curSelectedEvent.strumTime = v;
+							doUpdateGridObjects = true;
+							updateEventSteps();
+						}
+						new DynamicAction(
+							setStrumTime.bind(nums.value),	
+							setStrumTime.bind(curSelectedEvent.strumTime),
+							"Change Event Time"
+						);
 					} else {
 						sender.value = 0;
 					}
@@ -2315,14 +2321,16 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 				case 'note_strumTime':
 					if (selectedNotes.length > 0) {
 						// ChangeStrumTimeAction
-						var prev = selectedNotes.strumTime;
+						function setStrumTime(v:Float) {
+							selectedNotes.strumTime = v;
+							doUpdateGridObjects = true;
+							updateNoteSteps();
+						}
 						new DynamicAction(
-							() -> selectedNotes.strumTime=nums.value, 
-							() -> selectedNotes.strumTime=prev,
-							"Change Strum Time"
+							setStrumTime.bind(nums.value), 
+							setStrumTime.bind(selectedNotes.strumTime),
+							"Change Note Strum Time"
 						);
-						doUpdateGridObjects = true;
-						updateNoteSteps();
 					} else {
 						sender.value = 0;
 					}
