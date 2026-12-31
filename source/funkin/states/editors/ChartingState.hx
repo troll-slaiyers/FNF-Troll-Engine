@@ -701,6 +701,15 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		else
 			waveformTrackDropDown.selectedId = "None";
 
+		////
+		for (note in noteObjCache)
+			note.destroy();
+		noteObjCache.clear();
+
+		selectedNotes.array.resize(0);
+		curSelectedEvent = null;
+
+		////
 		utRay.resize(0);
 		new NonAction("Open Chart");
 	}
@@ -3171,12 +3180,16 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		ss.onSelectChart = function(song:Song, chartId:String) {
 			Song.loadSong(song, chartId);
 			_song = PlayState.SONG;
+			ss.close();
+
 			if (this.songId == song.songId) {
 				_session ??= makeSession();
 				_session.songPosition = Conductor.songPosition;
+				//onChartLoaded();
+			}else {
+				//MusicBeatState.resetState();
 			}
-			ss.close();
-			onChartLoaded();
+			MusicBeatState.resetState();
 		}
 		openSubState(ss);
 	}
