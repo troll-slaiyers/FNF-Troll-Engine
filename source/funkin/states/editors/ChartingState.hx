@@ -1,5 +1,6 @@
 package funkin.states.editors;
 
+import funkin.data.ChartingSong;
 import funkin.objects.ui.ColorPicker;
 import flixel.util.FlxStringUtil;
 import funkin.Conductor;
@@ -328,6 +329,10 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 
 	public function new(data:SwagSong = null) {
 		super();
+		/* 
+			TODO: Open the song select screen when entering the chart editor through the debug menu instead of a blank song
+				(This means making the "New Song" option part of it)
+		*/
 		this._song = data ?? (PlayState.SONG ??= ChartData.makeSwagSong());
 	}
 
@@ -3171,6 +3176,26 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		}
 	}
 
+	function openSongWizard() @:privateAccess {		
+		////
+		var ss = new NewSongState();
+		ss.bgColor = FlxColor.fromRGB(0,0,0,240);
+		
+		ss.onAccept = function() {			
+			Song.loadSong(ss.song, "THIS VALUE IS UNUSED FOR NOW");
+			_song = ss.chart;
+			ss.close();
+
+			//onChartLoaded();
+			MusicBeatState.resetState();
+		}
+		ss.onCancel = function() {
+			ss.close();
+		}
+
+		openSubState(ss);
+	}
+
 	function openSongSelect() {
 		var ss = new SongSelectState();
 		ss.bgColor = FlxColor.fromRGB(0,0,0,240);
@@ -4532,6 +4557,7 @@ private class TopBarOptions extends FlxTypedGroup<FlxBasic> {
 
 		var btnData:Array<{label:String, options:Array<TBOptionData>}> = [
 			{label: 'File', options: [
+				new TBOptionData('New Song', editor.openSongWizard), 
 				new TBOptionData('Open Song', editor.openSongSelect), 
 				//new TBOptionData('Autosaves'), 
 				new TBOptionData('Load Autosave', editor.loadAutosave), 
