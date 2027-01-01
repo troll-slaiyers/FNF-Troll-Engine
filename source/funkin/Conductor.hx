@@ -3,12 +3,18 @@ package funkin;
 
 import funkin.data.ChartData;
 
-typedef BPMChangeEvent =
+@:structInit @:publicFields class BPMChangeEvent
 {
-	var stepTime:Int;
-	var songTime:Float;
 	var bpm:Float;
-	@:optional var stepCrochet:Float;
+	/** Step at which this BPM change happens **/
+	var stepTime:Int;
+	/** Time at which this BPM change happens**/
+	var songTime:Float;
+	/** Length of a step in milliseconds **/
+	var stepCrochet:Float;
+
+	public function toString()
+		return '(bpm: $bpm | stepTime: $stepTime | songTime: $songTime | stepCrochet: $stepCrochet)';
 }
 
 class Conductor
