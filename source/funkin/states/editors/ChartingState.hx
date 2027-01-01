@@ -63,6 +63,7 @@ using Lambda;
 typedef ChartingStateOptions = {
 	var ?autosave:String;
 	var showHistoryDisplay:Bool;
+	var zeroIndexedBpms:Bool;
 	var vortex:Bool;
 	var mouseScrollingQuant:Bool;
 	var playSoundBf:Bool;
@@ -110,6 +111,7 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 	public static function getDefaultOptions():ChartingStateOptions return {
 		autosave: null,
 		showHistoryDisplay: true,
+		zeroIndexedBpms: false,
 		vortex: false,
 		mouseScrollingQuant: false,
 		playSoundBf: false,
@@ -2080,6 +2082,7 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		var check_vsliceMouseMode = makeOptionCheckbox("vsliceMouseMode", "V-Slice Mouse Mode", "Left click selects a note, right click removes a note");
 		var check_mouseScrollingQuant = makeOptionCheckbox("mouseScrollingQuant", "Mouse Scrolling Quantization", "Using the mouse scroll wheel snaps your position to the selected beat snap");
 		var check_vortex = makeOptionCheckbox("vortex", "Vortex Editor", "Shows a visualization of the note's receptors on the strum line");
+		var check_zeroIndexedBpms = makeOptionCheckbox("zeroIndexedBpms", "Zero indexed BPMs", "On songs with BPM changes, count the amount of changes, making the count start at 0 instead of 1");
 
 		////
 		changeColor1.setPosition(10, 26);
@@ -2092,6 +2095,7 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		check_vsliceMouseMode.setPosition(10, resetButt.y + 40);
 		check_mouseScrollingQuant.setPosition(10, check_vsliceMouseMode.y + 30);
 		check_vortex.setPosition(10, check_mouseScrollingQuant.y + 30);
+		check_zeroIndexedBpms.setPosition(10, check_vortex.y + 30);
 
 		////
 		tab_group.add(new FlxText(changeColor1.x, changeColor1.y - 16, 'Colors'));
@@ -2105,6 +2109,7 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		tab_group.add(check_vsliceMouseMode);
 		tab_group.add(check_mouseScrollingQuant);
 		tab_group.add(check_vortex);
+		tab_group.add(check_zeroIndexedBpms);
 
 		UI_box.addGroup(tab_group);
 	}
@@ -2614,7 +2619,14 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		bpmTxt.text =
 		"Time: " + FlxMath.roundDecimal(Conductor.songPosition / 1000, 2) + " / " + FlxMath.roundDecimal(songLength / 1000, 2) +
 		"\n" +
-		'\nBPM: ${Conductor.bpm}' + (Conductor.bpmChangeMap.length <= 1 ? '' : ' ($curBPMChangeIndex / ${Conductor.bpmChangeMap.length - 1})') +
+		'\nBPM: ${Conductor.bpm}' + (
+			if (Conductor.bpmChangeMap.length <= 1) 
+				''
+			else if (options.zeroIndexedBpms)	
+				' (${curBPMChangeIndex} / ${Conductor.bpmChangeMap.length - 1})'
+			else
+				' (${curBPMChangeIndex + 1} / ${Conductor.bpmChangeMap.length})'
+		) +
 		'\nSection: $curSection' +
 		"\nBeat: " + floorDecimal(curDecBeat, 2) +
 		'\nStep: $curStep';
