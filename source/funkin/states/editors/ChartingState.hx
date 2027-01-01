@@ -298,6 +298,16 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		192
 	];
 
+	/** Color used by the beat lines on the grid **/
+	var beatColor:FlxColor = {
+		var hsb = ClientPrefs.quantHSV[0];
+		var hue = hsb[0] % 360;
+		if (hue < 0) hue += 360;
+		var sat = (1.0 + hsb[1] / 100);
+		var brt = (1.0 + hsb[2] / 100);
+		FlxColor.fromHSB(hue, sat, brt);
+	}
+
 	var noteTypeList:Array<String>;
 	var songNoteTypeList:Array<String> = [];
 	var eventStuff:Array<Array<String>>;
@@ -2051,25 +2061,24 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		check_coolBG.checked = options.bgIsCool == true;
 
 		////
-		var check_vsliceMouseMode = new FlxUICheckBox(0, 0, null, null, "V-Slice Mouse Mode", 100);
-		check_vsliceMouseMode.callback = function() {
-			options.vsliceMouseMode = check_vsliceMouseMode.checked;
-		};
-		check_vsliceMouseMode.checked = options.vsliceMouseMode == true;
+		function makeOptionCheckbox(field:String, label:String, ?tip:String) {
+			var check = new FlxUICheckBox(0, 0, null, null, label, 100);
+			check.callback = function() {
+				Reflect.setField(options, field, check.checked);
+			};
+			check.checked = Reflect.field(options, field) == true;
 
+			if (tip != null) {
+				var tooltip = simpleTip(label, tip);
+				tooltips.add(check.button, tooltip);
+			}
 
-		var check_mouseScrollingQuant = new FlxUICheckBox(0, 0, null, null, "Mouse Scrolling Quantization", 100);
-		check_mouseScrollingQuant.callback = function() {
-			options.mouseScrollingQuant = check_mouseScrollingQuant.checked;
-		};
-		check_mouseScrollingQuant.checked = options.mouseScrollingQuant == true;
+			return check;
+		}
 
-
-		var check_vortex = new FlxUICheckBox(0, 0, null, null, "Vortex Editor", 100);
-		check_vortex.callback = function() {
-			options.vortex = check_vortex.checked;
-		};
-		check_vortex.checked = options.vortex == true;
+		var check_vsliceMouseMode = makeOptionCheckbox("vsliceMouseMode", "V-Slice Mouse Mode", "Left click selects a note, right click removes a note");
+		var check_mouseScrollingQuant = makeOptionCheckbox("mouseScrollingQuant", "Mouse Scrolling Quantization", "Using the mouse scroll wheel snaps your position to the selected beat snap");
+		var check_vortex = makeOptionCheckbox("vortex", "Vortex Editor", "Shows a visualization of the note's receptors on the strum line");
 
 		////
 		changeColor1.setPosition(10, 26);
@@ -2078,6 +2087,7 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		resetButt.setPosition(10, bgColor1.y + 24);
 		bgTextureInput.setPosition(changeColor1.x + 150, changeColor1.y);
 		check_coolBG.setPosition(bgTextureInput.x, bgTextureInput.y + 20);
+
 		check_vsliceMouseMode.setPosition(10, resetButt.y + 40);
 		check_mouseScrollingQuant.setPosition(10, check_vsliceMouseMode.y + 30);
 		check_vortex.setPosition(10, check_mouseScrollingQuant.y + 30);
@@ -3248,7 +3258,7 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		genocideGroup(gridLayer);
 		
 		////
-		var gridWidth:Int = 1 + _song.keyCount * 2;
+		var tilesH:Int = 1 + _song.keyCount * 2;
 		var totalHeight:Float = 0.0;
 		var gridY:Float = 1; // i say right foot creep oo
 
@@ -3261,10 +3271,10 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		// previous section grid
 		var previousSectionBeats = curSection > 0 ? getSectionBeats(curSection - 1) : 0;
 		if (previousSectionBeats > 0) {
-			var gridHeight:Int = Math.floor(previousSectionBeats * 4 * zoomList[curZoom]); 
+			var tilesV:Int = Math.floor(previousSectionBeats * 4 * zoomList[curZoom]); 
 			
 			prevGridBG = gridLayer.recycle(FlxSprite);
-			setupGridSprite(prevGridBG, 1, 1, gridWidth, gridHeight, gridColor1, gridColor2);
+			setupGridSprite(prevGridBG, 1, 1, tilesH, tilesV, gridColor1, gridColor2);
 			
 			prevGridBG.color = 0xFF999999; // prev section darkness
 			prevGridBG.antialiasing = false;
@@ -3283,7 +3293,7 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 			var gridHeight:Int = Math.floor(currentSectionBeats * 4 * zoomList[curZoom]); 
 			
 			gridBG = gridLayer.recycle(FlxSprite);
-			setupGridSprite(gridBG, 1, 1, gridWidth, gridHeight, gridColor1, gridColor2);
+			setupGridSprite(gridBG, 1, 1, tilesH, gridHeight, gridColor1, gridColor2);
 			
 			gridBG.antialiasing = false;
 			gridBG.scale.set(GRID_SIZE, GRID_SIZE);
@@ -3300,7 +3310,7 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 			var gridHeight:Int = Math.floor(nextSectionBeats * 4 * zoomList[curZoom]); 
 
 			nextGridBG = gridLayer.recycle(FlxSprite);
-			setupGridSprite(nextGridBG, 1, 1, gridWidth, gridHeight, gridColor1, gridColor2);
+			setupGridSprite(nextGridBG, 1, 1, tilesH, gridHeight, gridColor1, gridColor2);
 			
 			nextGridBG.color = 0xFF999999; // next section darkness
 			nextGridBG.antialiasing = false;
@@ -3313,15 +3323,6 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 
 		// beat separators
 		beatSeparators.killMembers();
-
-		var beatColor = {
-			var hsb = ClientPrefs.quantHSV[0];
-			var hue = hsb[0] % 360;
-			if (hue < 0) hue += 360;
-			var sat = (1.0 + hsb[1] / 100);
-			var brt = (1.0 + hsb[2] / 100);
-			FlxColor.fromHSB(hue, sat, brt);
-		}
 
 		var totalBeats:Float = previousSectionBeats + currentSectionBeats + nextSectionBeats;
 		for (i in 1...Math.floor(totalBeats)) {
