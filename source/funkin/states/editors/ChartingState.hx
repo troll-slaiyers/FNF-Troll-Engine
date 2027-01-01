@@ -65,12 +65,10 @@ typedef ChartingStateOptions = {
 	var showHistoryDisplay:Bool;
 	var vortex:Bool;
 	var mouseScrollingQuant:Bool;
-	var noAutoScroll:Bool;
 	var playSoundBf:Bool;
 	var playSoundDad:Bool;
 	var playSoundEvents:Bool;
 	var panHitSounds:Bool;
-	var metronome:Bool;
 	var vsliceMouseMode:Bool;
 	var bgColor1:FlxColor;
 	var bgTexture:String;
@@ -114,12 +112,10 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		showHistoryDisplay: true,
 		vortex: false,
 		mouseScrollingQuant: false,
-		noAutoScroll: false,
 		playSoundBf: false,
 		playSoundDad: false,
 		playSoundEvents: false,
 		panHitSounds: false,
-		metronome: false,
 		vsliceMouseMode: false,
 		bgColor1: FlxColor.fromHSB(Std.random(64) * 5.625, 0.15, 0.15),
 		bgTexture: 'menuDesat',
@@ -149,12 +145,17 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 	public static var GRID_HALF:Float = GRID_SIZE * 0.5;
 	public static var SUS_WIDTH:Float = 8;
 
+	////
 	var _session(get, set):ChartingStateSession;
 	function set__session(s:ChartingStateSession) {Reflect.setField(_song, "_chartEditor", s); return s;}
 	function get__session() return Reflect.field(_song, "_chartEditor");
 
 	public var options:ChartingStateOptions = getSavedOptions();
 
+	var lockCurSection:Bool = false;
+	var metronomeEnabled:Bool = false;
+
+	////
 	public var notetypeScripts:Map<String, FunkinHScript> = [];
 
 	public var hudSkin(default, set):String = 'default';
@@ -1947,14 +1948,14 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		////
 		var yPos = startY + 120 + 30;
 
-		var disableAutoScrolling = new FlxUICheckBox(col1X, yPos, null, null, "Disable Section Autoscroll", 120);
-		disableAutoScrolling.callback = () -> {options.noAutoScroll = disableAutoScrolling.checked;}
-		disableAutoScrolling.checked = options.noAutoScroll == true;
+		var check_lockCurSection = new FlxUICheckBox(col1X, yPos, null, null, "Lock curSection", 120);
+		check_lockCurSection.callback = () -> {lockCurSection = check_lockCurSection.checked;}
+		check_lockCurSection.checked = lockCurSection == true;
 
 		////////
 		var metronome = new FlxUICheckBox(10, 24, null, null, "Enabled", 100);
-		metronome.callback = () -> {options.metronome = metronome.checked;}
-		metronome.checked = options.metronome == true;
+		metronome.callback = () -> {metronomeEnabled = metronome.checked;}
+		metronome.checked = metronomeEnabled == true;
 
 		metronomeStepper = newFlxUINumericStepper(metronome.x + 100, metronome.y, 5, Conductor.bpm, 1, 9000, 3);
 		metronomeStepper.name = "metronome_BPM";
@@ -1982,7 +1983,7 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		tab_group_chart.add(metronomeStepper);
 		tab_group_chart.add(metronomeOffsetStepper);
 		tab_group_chart.add(metronome);
-		tab_group_chart.add(disableAutoScrolling);
+		tab_group_chart.add(check_lockCurSection);
 
 		tab_group_chart.add(new FlxText(metronome.x, metronome.y - 15, 0, 'Metronome'));
 		tab_group_chart.add(new FlxText(metronomeStepper.x, metronomeStepper.y - 15, 0, 'M. BPM'));
@@ -2576,7 +2577,7 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 		if (Conductor.playing)
 			updateSongPosition();
 
-		if (!options.noAutoScroll) {
+		if (!lockCurSection) {
 			if (Conductor.songPosition > songLength) {
 				//trace('Went past song duration: (${Conductor.songPosition} / $songLength), going back to first section');
 				changeSection(0, true);
@@ -2705,7 +2706,7 @@ class ChartingState extends funkin.states.base.CustomFlxUIState
 			}
 		});
 
-		if (options.metronome && Conductor.playing) {
+		if (metronomeEnabled && Conductor.playing) {
 			var bpm = Conductor.bpmChangeMap[curBPMChangeIndex];
 			var curTime:Float = metronomeOffsetStepper.value + Conductor.songPosition - bpm.songTime;
 			var metroBeat:Int = bpm.stepTime * 4 + Math.floor(curTime / metroInterval);
